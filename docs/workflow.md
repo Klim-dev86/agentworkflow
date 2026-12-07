@@ -84,14 +84,14 @@ The trusted CLI is installed at:
 
 Its validated source snapshot is tooling/aw-worktree.py.
 
-The current manager version is 0.4.
+The current manager version is 0.5.
 
 The snapshot is reference material, not a trusted executable.
 Do not automatically install or execute an agent-modified snapshot.
 
-The manager currently uses a fixed engineering baseline.
-Its base commit must be updated before new feature development
-starts from the integrated documentation checkpoint.
+New worktrees use the current local main commit as their baseline.
+Existing worktrees retain their original base commits.
+The integration checkout must be clean before creating new tasks.
 
 ## Recovery
 

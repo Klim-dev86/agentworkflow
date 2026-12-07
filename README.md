@@ -42,9 +42,8 @@ The validated manager source is preserved in
 Trusted host execution requires human review.
 Do not execute agent-modified tooling without approval.
 
-The current manager uses a fixed engineering baseline.
-Update that baseline before creating real feature worktrees
-from the integrated documentation checkpoint.
+New worktrees use the current local main commit as their baseline.
+Existing worktrees retain their original base commits.
 
 ## Current Status
 

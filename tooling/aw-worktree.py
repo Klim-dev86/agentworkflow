@@ -13,7 +13,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-VERSION = "0.4"
+VERSION = "0.5"
 ROOT = Path.home() / "projects/agentworkflow"
 MAIN = ROOT / "main"
 WORKTREES = ROOT / "worktrees"
@@ -363,12 +363,28 @@ def create_worktree(name, branch):
         f"Worktree already registered in Git: {wt}",
     )
 
+    require(
+        git(MAIN, "branch", "--show-current").strip() == "main",
+        "Integration checkout is not on main",
+    )
+
+    require(
+        not git(MAIN, "status", "--porcelain",
+                "--untracked-files=all").strip(),
+        "Integration checkout is dirty",
+    )
+
+    base_commit = git(
+        MAIN, "rev-parse", "--verify",
+        "refs/heads/main^{commit}",
+    ).strip()
+
     slot = allocate_slot(data)
 
     entry = {
         "path": str(wt),
         "branch": branch,
-        "baseCommit": BASELINE,
+        "baseCommit": base_commit,
         "slot": slot,
         "devPort": 5173 + slot,
         "e2ePort": 6101 + slot,
@@ -385,7 +401,7 @@ def create_worktree(name, branch):
             "git", "-C", str(MAIN),
             "worktree", "add",
             "-b", branch,
-            str(wt), BASELINE,
+            str(wt), base_commit,
         ],
         check=True,
     )
@@ -393,7 +409,7 @@ def create_worktree(name, branch):
     require_managed(data, name)
 
     require(
-        git(wt, "rev-parse", "HEAD").strip() == BASELINE,
+        git(wt, "rev-parse", "HEAD").strip() == base_commit,
         "Unexpected baseline commit",
     )
 

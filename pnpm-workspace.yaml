@@ -1,0 +1,14 @@
+packageImportMethod: copy
+
+saveExact: true
+engineStrict: true
+strictPeerDependencies: true
+
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+
+strictDepBuilds: true
+allowBuilds: {}
+
+verifyDepsBeforeRun: error
+pmOnFail: error

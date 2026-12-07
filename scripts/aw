@@ -1,0 +1,49 @@
+#!/bin/bash
+
+set -euo pipefail
+
+fail() {
+    printf "AgentWorkflow: %s\n" "$*" >&2
+    exit 2
+}
+
+if [[ "$#" -eq 0 ]]; then
+    fail "Usage: ./scripts/aw <pnpm arguments>"
+fi
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+
+cd "$ROOT"
+
+VERSION="$(<.nvmrc)"
+
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+    || fail "Invalid Node.js version in .nvmrc"
+
+NVM_ROOT="${NVM_DIR:-$HOME/.nvm}"
+BIN="$NVM_ROOT/versions/node/v$VERSION/bin"
+
+[[ -x "$BIN/node" ]] \
+    || fail "Required Node.js $VERSION is not installed"
+
+[[ -x "$BIN/pnpm" ]] \
+    || fail "pnpm is not installed for Node.js $VERSION"
+
+export PATH="$BIN:$PATH"
+
+ACTUAL_NODE="$("$BIN/node" --version)"
+
+[[ "$ACTUAL_NODE" == "v$VERSION" ]] \
+    || fail "Unexpected Node.js version: $ACTUAL_NODE"
+
+EXPECTED_PM="$("$BIN/node" -p "require(\"./package.json\").packageManager")"
+
+[[ "$EXPECTED_PM" =~ ^pnpm@[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+    || fail "Invalid packageManager declaration"
+
+ACTUAL_PM="$("$BIN/pnpm" --version)"
+
+[[ "pnpm@$ACTUAL_PM" == "$EXPECTED_PM" ]] \
+    || fail "Expected $EXPECTED_PM, found pnpm@$ACTUAL_PM"
+
+exec "$BIN/pnpm" "$@"

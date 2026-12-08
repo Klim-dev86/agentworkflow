@@ -10,7 +10,8 @@ linting, formatting checks, coverage and production builds.
 Trusted host operations include dependency installation, Git mutations,
 dev servers, browser tests and final integration.
 
-Only the human operator performs trusted host operations.
+Only the human operator or a reviewed trusted runner performs trusted host
+operations. Human approval is required at the defined review and acceptance gates.
 
 Before trusted execution, review changed executable inputs, including
 source, scripts, tests, configuration and dependency state.
@@ -32,6 +33,15 @@ Stop the worktree dev server before starting an agent session.
 - Stop for human review if requirements conflict.
 
 ## Development Lifecycle
+
+Automated draft stages use the repository skills under .agents/skills/.
+The trusted runner prepares the contract and baseline, promotes test drafts,
+verifies RED, freezes tests, promotes implementation drafts and verifies GREEN.
+It owns retries and verification; the agent writes only into its assigned staging
+directory. Independent evaluation and reviewed host acceptance remain required.
+The unified workflow is enabled only after integration validation.
+
+The separately authorized interactive lifecycle is:
 
 1. Prepare and approve a task specification.
 2. Create and provision an isolated worktree.

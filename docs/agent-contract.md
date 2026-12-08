@@ -2,29 +2,40 @@
 
 ## Input
 
-An approved task specification is the source of task requirements.
+The approved change package defines the target behaviour, scope and acceptance
+criteria. Living specifications define current behaviour; the proposed spec.patch
+may add or supersede requirements. A newly proposed specification need not exist
+in specs/ until synchronization after acceptance.
 
-The specification must be available inside the assigned worktree
-before the agent session starts.
+The approved package must be available in the assigned worktree before execution.
 
 Follow AGENTS.md and applicable project documentation.
 
 ## Execution
 
-1. Read the assigned specification.
-2. Inspect relevant implementation and tests.
-3. Identify constraints and a minimal implementation approach.
-4. Implement the requested behaviour.
-5. Add or update relevant behavioural tests.
-6. Run focused verification.
-7. Run the final sandbox quality gate.
-8. Report completion and stop for human review.
+### Automated stages
+
+1. Read the selected skill, approved change and relevant current files.
+2. Produce complete draft files only at the assigned staging paths.
+3. Preserve all real project files; the runner promotes and verifies drafts.
+4. Report changed draft paths, relevant criteria and unverified behaviour; stop.
+
+Test writing precedes implementation. The runner must verify RED and freeze the
+tests before implementation. Implementation and fix stages may not change tests.
+Do not run quality gates, permission probes or protected operations in draft stages.
+Stop and report blockers rather than requesting permission escalation.
+
+### Interactive work
+
+For separately authorized interactive work, follow the approved task scope, write
+behavioural tests before implementation, run focused checks and the sandbox quality
+gate, then stop for human review. Interactive work is not an automated TDD run.
 
 Avoid unrelated exploration, refactoring and repeated full checks.
 
 ## Escalation
 
-Stop and request clarification when:
+Stop and report a blocker (request clarification in interactive mode) when:
 
 - Requirements are materially ambiguous or contradictory.
 - A protected operation is necessary.

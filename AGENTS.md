@@ -37,14 +37,20 @@ The application uses React, TypeScript, Vite, Tailwind CSS and pnpm.
 - Follow existing React, TypeScript and formatting conventions.
 - Preserve accessibility and responsive behaviour.
 - Avoid unnecessary abstractions and dependencies.
-- Add or update tests for changed behaviour.
+- Follow the assigned TDD stage; do not combine test writing and implementation.
 - Do not weaken tests merely to make them pass.
 
 ## Verification
 
-Run focused checks during implementation.
+For automated draft stages, write complete files only at the runner-assigned
+staging paths. Read imports in their final project locations. Use editing tools
+or direct writes that do not require system temporary files. Do not execute
+verification commands, promote drafts or request permission escalation.
+The runner owns verification and promotion.
 
-Before reporting completion, run:
+For separately authorized interactive work, run focused checks.
+
+For interactive work only, before reporting completion, run:
 
 ```sh
 pnpm --silent run check:json
@@ -66,4 +72,5 @@ Report:
 - Remaining risks, blockers or unverified behaviour.
 
 Do not claim that checks passed unless they were executed.
-Stop at the human review gate.
+For draft stages, report the draft paths and unverified behaviour, then stop.
+For interactive work, stop at the human review gate.

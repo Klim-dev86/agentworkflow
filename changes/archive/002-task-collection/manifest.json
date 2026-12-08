@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "002-task-collection",
+  "baseCommit": "98c69abbd4c7ba75335b3eebd1c999343423a74c",
+  "specFiles": ["specs/domain/task-collection.md"],
+  "implementationFiles": ["src/domain/task-collection.ts"],
+  "testFiles": ["src/domain/task-collection.test.ts"],
+  "agent": {
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "low"
+  },
+  "limits": {
+    "implementationAttempts": 2,
+    "agentTimeoutSeconds": 300
+  }
+}

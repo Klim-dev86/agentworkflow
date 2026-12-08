@@ -9,7 +9,10 @@ The application uses React, TypeScript, Vite, Tailwind CSS and pnpm.
 
 ## Context
 
-- Follow the assigned task specification and acceptance criteria.
+- Follow the assigned approved change and acceptance criteria.
+- Read only the relevant living specifications in specs/.
+- An approved change may supersede existing requirements within its scope.
+- Archived changes are historical context, not current requirements.
 - Follow docs/agent-contract.md for task execution and reporting.
 - Read docs/product.md for product behaviour when relevant.
 - Read docs/workflow.md for engineering and execution rules when needed.

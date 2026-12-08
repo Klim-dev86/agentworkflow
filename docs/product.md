@@ -19,14 +19,8 @@ Users can:
 
 ## Task Model
 
-The planned task model contains:
-
-- id: UUID string.
-- title: trimmed string, 1 to 200 characters.
-- completed: boolean.
-- createdAt: ISO timestamp string.
-
-Duplicate titles are allowed.
+The implemented task model and title validation are defined in
+[Task Domain Model](../specs/domain/task.md).
 Tasks are displayed newest first.
 
 ## User Experience
@@ -59,4 +53,5 @@ Task creation and title validation are available as domain functions.
 The UI remains an application shell.
 Collection operations, filtering and persistence are not yet implemented.
 
-Features are delivered through separate task specifications.
+Implemented behaviour is recorded in living specifications.
+Changes are proposed and approved separately.

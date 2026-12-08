@@ -20,6 +20,17 @@ Re-provision dependencies from the trusted lockfile when necessary.
 
 Stop the worktree dev server before starting an agent session.
 
+## Specification Management
+
+- docs/product.md defines product goals and boundaries.
+- specs/ contains the current approved behaviour.
+- Proposed changes describe intended changes to existing requirements.
+- Approved requirements must not be weakened during implementation.
+- Synchronize living specifications only after human acceptance.
+- Integrate implementation, tests and specification changes together.
+- Preserve completed change specifications in changes/archive/.
+- Stop for human review if requirements conflict.
+
 ## Development Lifecycle
 
 1. Prepare and approve a task specification.

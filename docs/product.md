@@ -53,7 +53,10 @@ No backend, database, authentication or external API is required.
 
 ## Current Status
 
-The engineering baseline contains an application shell only.
-MVP features and the task model are not yet implemented.
+The engineering baseline and task domain model are implemented.
+
+Task creation and title validation are available as domain functions.
+The UI remains an application shell.
+Collection operations, filtering and persistence are not yet implemented.
 
 Features are delivered through separate task specifications.

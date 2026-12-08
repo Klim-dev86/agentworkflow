@@ -1,0 +1,141 @@
+# Trusted workflow definition. Run only from a protected run directory.
+# ./aw-step is a reviewed dispatcher, not a file from the feature worktree.
+schema_version: "1.0"
+
+workflow:
+  id: aw-development
+  name: AgentWorkflow staged TDD development
+  version: "0.1.0"
+
+inputs:
+  requirements_verdict:
+    type: string
+    enum: ["", approve, reject]
+    default: ""
+  executable_verdict:
+    type: string
+    enum: ["", approve, reject]
+    default: ""
+  acceptance_verdict:
+    type: string
+    enum: ["", approve, reject]
+    default: ""
+
+steps:
+  - id: validate-change
+    type: shell
+    strict: true
+    timeout: 60
+    run: ./aw-step validate-change
+
+  - id: requirements-approval
+    type: gate
+    message: "Review the change package, public contract and independent evaluator."
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: requirements_verdict
+
+  - id: approve-requirements
+    type: shell
+    strict: true
+    timeout: 60
+    run: ./aw-step approve-requirements
+
+  - id: prepare-development
+    type: shell
+    strict: true
+    timeout: 300
+    run: ./aw-step prepare-development
+
+  - id: test-red
+    type: shell
+    strict: true
+    timeout: 480
+    run: ./aw-step test-red
+
+  - id: implementation-loop
+    type: do-while
+    max_iterations: 2
+    condition: "{{ steps.implementation-green.output.exit_code == 10 }}"
+    steps:
+      - id: implementation-green
+        type: shell
+        strict: true
+        continue_on_error: true
+        timeout: 480
+        run: ./aw-step implementation-green
+
+  # Mandatory fail-closed postcondition. Leaving a loop is not success.
+  - id: check-green
+    type: shell
+    strict: true
+    timeout: 60
+    run: ./aw-step check-green
+
+  - id: regression-eval
+    type: shell
+    strict: true
+    timeout: 180
+    run: ./aw-step regression-eval
+
+  - id: prepare-executable-review
+    type: shell
+    strict: true
+    timeout: 60
+    run: ./aw-step prepare-executable-review
+
+  - id: executable-review
+    type: gate
+    message: "Review the exact executable inputs and sandbox evidence before trusted host acceptance."
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: executable_verdict
+
+  - id: authorize-host
+    type: shell
+    strict: true
+    timeout: 60
+    run: ./aw-step authorize-host
+
+  - id: host-acceptance
+    type: shell
+    strict: true
+    timeout: 300
+    run: ./aw-step host-acceptance
+
+  - id: prepare-acceptance-review
+    type: shell
+    strict: true
+    timeout: 60
+    run: ./aw-step prepare-acceptance-review
+
+  - id: final-acceptance
+    type: gate
+    message: "Review host acceptance evidence and authorize synchronization and integration of this candidate."
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: acceptance_verdict
+
+  - id: record-acceptance
+    type: shell
+    strict: true
+    timeout: 60
+    run: ./aw-step record-acceptance
+
+  - id: sync-spec
+    type: shell
+    strict: true
+    timeout: 60
+    run: ./aw-step sync-spec
+
+  - id: integrate
+    type: shell
+    strict: true
+    timeout: 180
+    run: ./aw-step integrate
+
+  - id: cleanup
+    type: shell
+    strict: true
+    timeout: 60
+    run: ./aw-step cleanup

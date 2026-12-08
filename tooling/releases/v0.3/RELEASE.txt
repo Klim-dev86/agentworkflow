@@ -1,0 +1,9 @@
+AgentWorkflow v0.3
+Source baseline: 83c190af9b5606cbaea8e726a198f3d938f6be45
+Active CLI: aw-flow-v0.3.py
+Active observer: aw-flow-live-v0.3.py
+Workflow: aw-development-v0.1.yml
+Expected Node: 26.14.0; pnpm: 12.26.0; Codex: 0.174.0; Spec Kit: 1.4.8
+Source snapshots only; do not execute or auto-install from an agent worktree.
+Previous CLI versions retained for existing run identity.
+Package inventory records installed versions; not a wheel hash lockfile.

@@ -8,3 +8,6 @@ test-results/
 
 # AgentWorkflow temporary runtime files
 /.aw-tmp/
+
+# Reviewed byte-exact tooling release snapshots
+/tooling/releases/v0.3/

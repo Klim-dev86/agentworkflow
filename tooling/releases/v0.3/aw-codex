@@ -1,0 +1,129 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+# AgentWorkflow Launcher v0.3
+
+RUNTIME="$HOME/.nvm/versions/node/v26.14.0"
+export PATH="$RUNTIME/bin:/usr/bin:/bin"
+
+CODEX="$RUNTIME/bin/codex"
+
+# Runtime preflight
+require_version() {
+  local name="$1"
+  local expected="$2"
+  local actual
+
+  shift 2
+
+  if ! actual="$("$@" --version)"; then
+    printf 'ERROR: Cannot determine %s version\n' "$name" >&2
+    exit 1
+  fi
+
+  if [ "$actual" != "$expected" ]; then
+    printf 'ERROR: %s version mismatch\n' "$name" >&2
+    printf 'Expected: %s\n' "$expected" >&2
+    printf 'Actual:   %s\n' "$actual" >&2
+    exit 1
+  fi
+}
+
+require_version Node "v26.14.0" node
+require_version pnpm "12.26.0" pnpm
+require_version Codex "codex-cli 0.174.0" "$CODEX"
+
+MODE="${1:-check}"
+TARGET="${2:-$PWD}"
+
+if [ "$MODE" != "probe" ] && [ "$#" -gt 2 ]; then
+  echo "Usage: aw-codex [check|run|probe] [worktree] [command...]"
+  exit 1
+fi
+
+# Resolve linked Git worktree
+WORK="$(git -C "$TARGET" rev-parse --show-toplevel)"
+GITDIR="$(git -C "$WORK" rev-parse --absolute-git-dir)"
+COMMON="$(git -C "$WORK" rev-parse \
+  --path-format=absolute --git-common-dir)"
+
+if [ "$GITDIR" = "$COMMON" ]; then
+  echo "STOP: linked Git worktree required"
+  exit 1
+fi
+
+# Remove unnecessary credentials from client environment
+unset SSH_AUTH_SOCK OPENAI_API_KEY GH_TOKEN GITHUB_TOKEN
+
+export GIT_PAGER=cat
+
+# Escape dynamic paths for configuration
+RUNTIME_KEY="$(jq -n --arg p "$RUNTIME" '$p')"
+COMMON_KEY="$(jq -n --arg p "$COMMON" '$p')"
+
+# Filesystem and network policy
+PROFILE="permissions.aw_dev={ extends = \":workspace\", filesystem = { \":root\" = \"deny\", \":minimal\" = \"read\", \":tmpdir\" = \"deny\", \":slash_tmp\" = \"deny\", $RUNTIME_KEY = \"read\", $COMMON_KEY = \"read\" }, network = { enabled = false } }"
+
+# Agent shell environment
+POLICY='shell_environment_policy={ inherit = "all", ignore_default_excludes = false, filters = { PATH = "include", HOME = "include", USER = "include", LOGNAME = "include", SHELL = "include", LANG = "include", "LC_*" = "include", TERM = "include", GIT_PAGER = "include" } }'
+
+ARGS=(
+  -c "$PROFILE"
+  -c "$POLICY"
+  -c 'default_permissions="aw_dev"'
+  -c 'approval_policy="on-request"'
+  -c 'approvals_reviewer="user"'
+  -c 'allow_login_shell=false'
+  -c 'web_search="disabled"'
+  -c 'features.apps=false'
+  -c 'features.plugins=false'
+  -c 'features.hooks=false'
+  -c 'features.browser_use=false'
+  -c 'features.computer_use=false'
+  -c 'features.fast_mode=false'
+  -c 'check_for_update_on_startup=false'
+)
+
+printf 'AgentWorkflow Launcher v0.3\n'
+printf 'Worktree: %s\n' "$WORK"
+printf 'Branch: %s\n' "$(git -C "$WORK" branch --show-current)"
+printf 'Node: %s\n' "$(node --version)"
+printf 'Codex: %s\n' "$("$CODEX" --version)"
+printf 'Mode: %s\n' "$MODE"
+
+case "$MODE" in
+  check)
+    "$CODEX" sandbox \
+      "${ARGS[@]}" \
+      --permission-profile aw_dev \
+      --cd "$WORK" \
+      -- /usr/bin/bash -ec '
+        node --version
+        pnpm --version
+        git branch --show-current
+        git --no-optional-locks status --porcelain
+        echo "LAUNCHER CHECK PASSED"
+      '
+    ;;
+  probe)
+    shift 2
+    test "$#" -gt 0
+
+    exec "$CODEX" sandbox \
+      "${ARGS[@]}" \
+      --permission-profile aw_dev \
+      --cd "$WORK" \
+      -- "$@"
+    ;;
+  run)
+    exec "$CODEX" \
+      --no-daemon \
+      --strict-config \
+      "${ARGS[@]}" \
+      --cd "$WORK"
+    ;;
+  *)
+    echo "Usage: aw-codex [check|run|probe] [worktree] [command...]"
+    exit 1
+    ;;
+esac
